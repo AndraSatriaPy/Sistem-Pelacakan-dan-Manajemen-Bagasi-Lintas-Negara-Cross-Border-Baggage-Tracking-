@@ -4,7 +4,7 @@ public class BagasiFragile extends Bagasi {
     private String keteranganIsi;
 
     public BagasiFragile(String idTag, String namaPenumpang, String nomorPenerbangan,
-                         String bandaraAsal, String bandaraTujuan, double berat, String keteranganIsi) {
+                         String bandaraAsal, String bandaraTujuan, double berat, String keteranganIsi) throws BagasiException {
         super(idTag, namaPenumpang, nomorPenerbangan, bandaraAsal, bandaraTujuan, berat);
         this.keteranganIsi = (keteranganIsi == null || keteranganIsi.trim().isEmpty())
                 ? "Barang Pecah Belah" : keteranganIsi.trim();

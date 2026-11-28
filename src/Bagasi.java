@@ -12,6 +12,7 @@ public abstract class Bagasi extends KargoBandara {
         "Lambung Pesawat (In-Transit)",
         "Conveyor Belt Bandara Tujuan"
     };
+    
 
     private String idTag;
     private String namaPenumpang;
@@ -25,8 +26,12 @@ public abstract class Bagasi extends KargoBandara {
     private List<String> riwayatPelacakan;
 
     public Bagasi(String idTag, String namaPenumpang, String nomorPenerbangan,
-                  String bandaraAsal, String bandaraTujuan, double berat) {
+                  String bandaraAsal, String bandaraTujuan, double berat) throws BagasiException {
         super(ekstrakKodeMaskapai(nomorPenerbangan));
+
+        // 2. Assertion untuk memastikan invarian internal saat pengujian (-ea)
+        assert TAHAPAN_LOKASI != null && TAHAPAN_LOKASI.length == 4 : "Konfigurasi tahapan lokasi tidak valid";
+
         this.idTag = idTag.toUpperCase();
         this.namaPenumpang = namaPenumpang;
         this.nomorPenerbangan = nomorPenerbangan.toUpperCase();
@@ -39,6 +44,8 @@ public abstract class Bagasi extends KargoBandara {
         perbaruiLokasi(TAHAPAN_LOKASI[0]);
     }
 
+    
+
     private static String ekstrakKodeMaskapai(String nomorPenerbangan) {
         if (nomorPenerbangan != null && nomorPenerbangan.contains("-")) {
             return nomorPenerbangan.split("-")[0].toUpperCase();
@@ -47,12 +54,13 @@ public abstract class Bagasi extends KargoBandara {
     }
 
     // Getter terkontrol untuk membaca lokasiTerkini
-    public String getLokasiTerkini() {
+    public synchronized String getLokasiTerkini() {
         return lokasiTerkini;
     }
 
     // Setter terkontrol untuk memvalidasi & mencatat setiap perubahan lokasi bagasi
-    public boolean perbaruiLokasi(String lokasiBaru) {
+    public synchronized boolean perbaruiLokasi(String lokasiBaru) {
+        assert lokasiBaru != null && !lokasiBaru.isBlank() : "Lokasi baru tidak boleh null atau kosong";
         for (String tahapValid : TAHAPAN_LOKASI) {
             if (tahapValid.equalsIgnoreCase(lokasiBaru)) {
                 this.lokasiTerkini = tahapValid;
@@ -65,17 +73,17 @@ public abstract class Bagasi extends KargoBandara {
     }
 
     // Memajukan bagasi ke checkpoint berikutnya secara berurutan
-    public boolean lanjutTahapBerikutnya() {
+    public synchronized boolean lanjutTahapBerikutnya() {
         for (int i = 0; i < TAHAPAN_LOKASI.length - 1; i++) {
             if (TAHAPAN_LOKASI[i].equals(this.lokasiTerkini)) {
                 return perbaruiLokasi(TAHAPAN_LOKASI[i + 1]);
             }
         }
-        return false; // Sudah mencapai tahap akhir (Conveyor Belt Bandara Tujuan)
+        return false;
     }
 
-    public List<String> getRiwayatPelacakan() {
-        return Collections.unmodifiableList(riwayatPelacakan);
+    public synchronized List<String> getRiwayatPelacakan() {
+        return Collections.unmodifiableList(new ArrayList<>(riwayatPelacakan));
     }
 
     // Getter atribut dasar

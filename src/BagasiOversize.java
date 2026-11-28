@@ -4,7 +4,7 @@ public class BagasiOversize extends Bagasi {
     private String dimensiCm;
 
     public BagasiOversize(String idTag, String namaPenumpang, String nomorPenerbangan,
-                          String bandaraAsal, String bandaraTujuan, double berat, String dimensiCm) {
+                          String bandaraAsal, String bandaraTujuan, double berat, String dimensiCm) throws BagasiException {
         super(idTag, namaPenumpang, nomorPenerbangan, bandaraAsal, bandaraTujuan, berat);
         this.dimensiCm = (dimensiCm == null || dimensiCm.trim().isEmpty())
                 ? "> 158 cm (Total P+L+T)" : dimensiCm.trim();

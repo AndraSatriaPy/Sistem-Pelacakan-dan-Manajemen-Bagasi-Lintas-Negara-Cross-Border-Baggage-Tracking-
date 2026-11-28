@@ -31,20 +31,25 @@ public class SistemBagasiGUI extends JFrame {
 
     private void inisialisasiDataAwal() {
         // Contoh data bagasi penerbangan internasional awal di heap memory
-        Bagasi b1 = new BagasiReguler("TAG-INT-101", "Andi Wijaya", "GA-880", "CGK", "NRT", 18.5);
-        Bagasi b2 = new BagasiFragile("TAG-INT-102", "Siti Rahma", "SQ-953", "CGK", "SIN", 12.0, "Keramik & Optik Kamera");
-        b2.perbaruiLokasi(Bagasi.TAHAPAN_LOKASI[1]);
+        try {
+            Bagasi b1 = new BagasiReguler("TAG-INT-101", "Andi Wijaya", "GA-880", "CGK", "NRT", 18.5);
+            Bagasi b2 = new BagasiFragile("TAG-INT-102", "Siti Rahma", "SQ-953", "CGK", "SIN", 12.0, "Keramik & Optik Kamera");
+            b2.perbaruiLokasi(Bagasi.TAHAPAN_LOKASI[1]);
 
-        Bagasi b3 = new BagasiOversize("TAG-INT-103", "Budi Santoso", "QR-957", "CGK", "DOH", 32.0, "180x65x50 cm (Stick Golf)");
-        b3.perbaruiLokasi(Bagasi.TAHAPAN_LOKASI[2]);
+            Bagasi b3 = new BagasiOversize("TAG-INT-103", "Budi Santoso", "QR-957", "CGK", "DOH", 32.0, "180x65x50 cm (Stick Golf)");
+            b3.perbaruiLokasi(Bagasi.TAHAPAN_LOKASI[2]);
 
-        Bagasi b4 = new BagasiFragile("TAG-INT-104", "Andi Wijaya", "GA-880", "CGK", "NRT", 8.5, "Alat Musik Biola");
-        b4.perbaruiLokasi(Bagasi.TAHAPAN_LOKASI[3]);
+            Bagasi b4 = new BagasiFragile("TAG-INT-104", "Andi Wijaya", "GA-880", "CGK", "NRT", 8.5, "Alat Musik Biola");
+            b4.perbaruiLokasi(Bagasi.TAHAPAN_LOKASI[3]);
 
-        manajemenBagasi.tambahBagasi(b1);
-        manajemenBagasi.tambahBagasi(b2);
-        manajemenBagasi.tambahBagasi(b3);
-        manajemenBagasi.tambahBagasi(b4);
+            manajemenBagasi.tambahBagasi(b1);
+            manajemenBagasi.tambahBagasi(b2);
+            manajemenBagasi.tambahBagasi(b3);
+            manajemenBagasi.tambahBagasi(b4);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Gagal memuat data awal: " + ex.getMessage(), "Error Inisialisasi", JOptionPane.ERROR_MESSAGE);        
+        }
+        
     }
 
     private void inisialisasiUI() {
@@ -281,6 +286,21 @@ public class SistemBagasiGUI extends JFrame {
         btnDetail.addActionListener(e -> tampilkanDetailBagasi());
         kontrolPanel.add(btnDetail);
 
+        // Tambahkan pada kontrolPanel di buatPanelTabelDanTracking():
+        JButton btnSimulasiAuto = new JButton("Simulasi Transit Otomatis (Thread)");
+        btnSimulasiAuto.setBackground(new Color(180, 95, 6));
+        btnSimulasiAuto.setForeground(Color.WHITE);
+        btnSimulasiAuto.addActionListener(e -> prosesSimulasiOtomatis());
+        kontrolPanel.add(btnSimulasiAuto);
+
+        JButton btnEksporCSV = new JButton("Simpan CSV");
+        btnEksporCSV.addActionListener(e -> prosesSimpanCSV());
+        kontrolPanel.add(btnEksporCSV);
+
+        JButton btnImporCSV = new JButton("Muat CSV");
+        btnImporCSV.addActionListener(e -> prosesMuatCSV());
+        kontrolPanel.add(btnImporCSV);
+
         panel.add(kontrolPanel, BorderLayout.SOUTH);
         return panel;
     }
@@ -310,26 +330,30 @@ public class SistemBagasiGUI extends JFrame {
         }
 
         // Instansiasi objek berdasarkan jenis bagasi (Inheritance & Polymorphism)
-        Bagasi bagasiBaru;
-        if ("Fragile".equals(jenis)) {
-            bagasiBaru = new BagasiFragile(idTag, nama, flight, asal, tujuan, berat, infoTambahan);
-        } else if ("Oversize".equals(jenis)) {
-            bagasiBaru = new BagasiOversize(idTag, nama, flight, asal, tujuan, berat, infoTambahan);
-        } else {
-            bagasiBaru = new BagasiReguler(idTag, nama, flight, asal, tujuan, berat);
-        }
+        try {
+            Bagasi bagasiBaru;
+            if ("Fragile".equals(jenis)) {
+                bagasiBaru = new BagasiFragile(idTag, nama, flight, asal, tujuan, berat, infoTambahan);
+            } else if ("Oversize".equals(jenis)) {
+                bagasiBaru = new BagasiOversize(idTag, nama, flight, asal, tujuan, berat, infoTambahan);
+            } else {
+                bagasiBaru = new BagasiReguler(idTag, nama, flight, asal, tujuan, berat);
+            }
 
-        if (manajemenBagasi.tambahBagasi(bagasiBaru)) {
-            muatDataKeTabel(manajemenBagasi.getSemuaBagasi());
-            JOptionPane.showMessageDialog(this,
-                    "Bagasi " + bagasiBaru.getIdTag() + " berhasil didaftarkan!\n" +
-                    "Biaya Penanganan: Rp " + String.format("%,.0f", bagasiBaru.hitungBiayaPenanganan()),
-                    "Check-In Berhasil", JOptionPane.INFORMATION_MESSAGE);
-            txtPenumpang.setText("");
-            txtBerat.setText("");
-            txtInfoTambahan.setText("");
-        } else {
-            JOptionPane.showMessageDialog(this, "ID Tag " + idTag + " sudah terdaftar di sistem!", "Duplikasi Tag", JOptionPane.ERROR_MESSAGE);
+            if (manajemenBagasi.tambahBagasi(bagasiBaru)) {
+                muatDataKeTabel(manajemenBagasi.getSemuaBagasi());
+                JOptionPane.showMessageDialog(this,
+                        "Bagasi " + bagasiBaru.getIdTag() + " berhasil didaftarkan!\n" +
+                        "Biaya Penanganan: Rp " + String.format("%,.0f", bagasiBaru.hitungBiayaPenanganan()),
+                        "Check-In Berhasil", JOptionPane.INFORMATION_MESSAGE);
+                txtPenumpang.setText("");
+                txtBerat.setText("");
+                txtInfoTambahan.setText("");
+            } else {
+                JOptionPane.showMessageDialog(this, "ID Tag " + idTag + " sudah terdaftar di sistem!", "Duplikasi Tag", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (BagasiException ex) {
+        JOptionPane.showMessageDialog(this, ex.getMessage(), "Validasi Bagasi Gagal", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -432,6 +456,56 @@ public class SistemBagasiGUI extends JFrame {
             });
         }
     }
+    private void prosesSimulasiOtomatis() {
+        Bagasi terpilih = ambilBagasiTerpilih();
+        if (terpilih == null) return;
+
+        if (Bagasi.TAHAPAN_LOKASI[Bagasi.TAHAPAN_LOKASI.length - 1].equals(terpilih.getLokasiTerkini())) {
+            JOptionPane.showMessageDialog(this, "Bagasi " + terpilih.getIdTag() + " sudah berada di tahap akhir.");
+            return;
+        }
+
+        SimulasiTransitThread thread = new SimulasiTransitThread(
+            terpilih,
+            () -> muatDataKeTabel(manajemenBagasi.getSemuaBagasi()),
+            () -> {
+                muatDataKeTabel(manajemenBagasi.getSemuaBagasi());
+                JOptionPane.showMessageDialog(this, "Simulasi selesai: Bagasi " + terpilih.getIdTag() + " telah tiba di Conveyor Belt tujuan!");
+            }
+        );
+        thread.start();
+    }
+
+    private void prosesSimpanCSV() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setSelectedFile(new java.io.File("data_bagasi_internasional.csv"));
+        if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            try {
+                PenyimpananBagasi.simpanKeCSV(manajemenBagasi.getSemuaBagasi(), chooser.getSelectedFile());
+                JOptionPane.showMessageDialog(this, "Data berhasil disimpan ke berkas CSV.");
+            } catch (java.io.IOException ex) {
+                JOptionPane.showMessageDialog(this, "Gagal menyimpan berkas: " + ex.getMessage(), "Error I/O", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void prosesMuatCSV() {
+        JFileChooser chooser = new JFileChooser();
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            try {
+                List<Bagasi> dataImpor = PenyimpananBagasi.muatDariCSV(chooser.getSelectedFile());
+                int berhasil = 0;
+                for (Bagasi b : dataImpor) {
+                    if (manajemenBagasi.tambahBagasi(b)) berhasil++;
+                }
+                muatDataKeTabel(manajemenBagasi.getSemuaBagasi());
+                JOptionPane.showMessageDialog(this, berhasil + " data bagasi baru berhasil dimuat dari CSV.");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Gagal memuat berkas: " + ex.getMessage(), "Error I/O", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
