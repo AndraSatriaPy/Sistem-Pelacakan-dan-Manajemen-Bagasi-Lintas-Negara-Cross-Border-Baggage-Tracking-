@@ -6,12 +6,12 @@ Aplikasi desktop berbasis Java Swing untuk mengelola proses *check-in*, perhitun
 
 ## Daftar Isi
 
-* [Fitur Utama](#-fitur-utama)
-* [Implementasi Konsep PBO & Java Lanjutan](#-implementasi-konsep-pbo--java-lanjutan)
-* [Struktur Proyek](#-struktur-proyek)
-* [Aturan Bisnis & Perhitungan Tarif](#-aturan-bisnis--perhitungan-tarif)
-* [Cara Menjalankan Aplikasi](#-cara-menjalankan-aplikasi)
-* [Anggota Kelompok 1](#-anggota-kelompok-1)
+* [Fitur Utama](#fitur-utama)
+* [Implementasi Konsep PBO & Java Lanjutan](#implementasi-konsep-pbo--java-lanjutan)
+* [Struktur Proyek](#struktur-proyek)
+* [Aturan Bisnis & Perhitungan Tarif](#aturan-bisnis--perhitungan-tarif)
+* [Cara Menjalankan Aplikasi](#cara-menjalankan-aplikasi)
+* [Anggota Kelompok 1](#anggota-kelompok-1)
 
 ## Fitur Utama
 
@@ -70,7 +70,7 @@ Setiap kategori bagasi memiliki skema biaya penanganan internasional yang berbed
 3. **Bagasi Oversize:**
    * Biaya tambahan (*surcharge*) alat angkut khusus sebesar **Rp 250.000** + **Rp 85.000 / kg**.
 
-## 🚀 Cara Menjalankan Aplikasi
+## Cara Menjalankan Aplikasi
 
 ### Prasyarat
 
@@ -90,6 +90,13 @@ Setiap kategori bagasi memiliki skema biaya penanganan internasional yang berbed
    ```bash
    java -ea SistemBagasiGUI
    ```
+### Alternatif (Menggunakan File .jar)
+
+1. Buka terminal/command prompt dan arahkan ke direktori tempat berkas `SistemBagasiInternasional.jar` disimpan
+2. Ketik perintah berikut ini untuk menjalankan aplikasi:
+```bash
+java -ea -jar SistemBagasiInternasional.jar
+```
 
 ## Anggota Kelompok 1
 
